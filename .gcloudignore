@@ -1,0 +1,17 @@
+# Keep node_modules/ and dist/ for Cloud Run --no-build deployments
+.git/
+.github/
+.env
+.env.*
+.firebaserc
+firebase-applet-config.json
+docs/
+tests/
+coverage/
+*.map
+*.d.ts
+*.tsbuildinfo
+node_modules/.cache/
+.cache/
+.turbo/
+*.log

@@ -111,6 +111,23 @@ function safeCompileRegex(pattern: string): RegExp | null {
 }
 
 /**
+ * Resolves the tool-level policy action (ignoring argument constraints),
+ * used at tools/list time to hide denied tools without rejecting require_approval
+ * tools that require non-empty arguments at call time.
+ */
+export function getToolRuleAction(
+  policy: PolicyDocument,
+  toolName: string,
+): { action: PolicyAction; matchedRuleId: string | null } {
+  for (const rule of policy.rules) {
+    if (globToRegExp(rule.toolPattern).test(toolName)) {
+      return { action: rule.action, matchedRuleId: rule.id };
+    }
+  }
+  return { action: policy.defaultAction, matchedRuleId: null };
+}
+
+/**
  * Deterministic fail-closed policy evaluator.
  * - First matching rule wins; unmatched tools fall back to `policy.defaultAction` ("deny").
  * - Any blocking hidden Unicode in arguments or failed argument check denies the call.
