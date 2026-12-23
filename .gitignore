@@ -1,0 +1,39 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Environment, secrets & personal GCP/Firebase workspace bindings (NEVER commit)
+.env
+.env.*
+!.env.example
+.firebaserc
+firebase-applet-config.json
+*.pem
+*.key
+*.p12
+*.pfx
+*service-account*.json
+*credentials*.json
+firebase-adminsdk*.json
+secrets/
+
+# Local runtime state & logs
+*.sqlite
+*.sqlite3
+*.db
+.firebase/
+firestore-debug.log
+ui-debug.log
+logs/
+*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
