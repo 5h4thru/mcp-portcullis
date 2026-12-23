@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { z } from "zod";
 import { policyActionSchema, type PolicyAction } from "../core/policy.js";
 
@@ -21,7 +22,8 @@ const envSchema = z.object({
   PUBLIC_BASE_URL: z
     .string()
     .url()
-    .transform((u) => u.replace(/\/+$/, "")),
+    .transform((u) => u.replace(/\/+$/, ""))
+    .optional(),
 
   // Owner & OAuth 2.1
   ALLOWED_OWNER_EMAILS: z.string().min(1, "ALLOWED_OWNER_EMAILS is required"),
@@ -29,7 +31,8 @@ const envSchema = z.object({
   GOOGLE_OAUTH_CLIENT_SECRET: z.string().default(""),
   PORTCULLIS_SIGNING_KEY: z
     .string()
-    .min(32, "PORTCULLIS_SIGNING_KEY must be at least 32 characters"),
+    .min(32, "PORTCULLIS_SIGNING_KEY must be at least 32 characters")
+    .optional(),
   MCP_ACCESS_TOKEN_TTL_SECONDS: z.coerce
     .number()
     .int()
@@ -97,17 +100,21 @@ export function loadServerConfig(
   }
 
   const defaultBackend = parsed.NODE_ENV === "test" ? "memory" : "firestore";
+  const publicBaseUrl =
+    parsed.PUBLIC_BASE_URL ?? `http://localhost:${parsed.PORT}`;
+  const signingKey =
+    parsed.PORTCULLIS_SIGNING_KEY ?? crypto.randomBytes(32).toString("base64url");
 
   return {
     port: parsed.PORT,
     nodeEnv: parsed.NODE_ENV,
-    publicBaseUrl: parsed.PUBLIC_BASE_URL,
-    mcpResourceUrl: `${parsed.PUBLIC_BASE_URL}/mcp`,
+    publicBaseUrl,
+    mcpResourceUrl: `${publicBaseUrl}/mcp`,
     auth: {
       allowedOwnerEmails,
       googleClientId: parsed.GOOGLE_OAUTH_CLIENT_ID,
       googleClientSecret: parsed.GOOGLE_OAUTH_CLIENT_SECRET,
-      signingKey: parsed.PORTCULLIS_SIGNING_KEY,
+      signingKey,
       accessTokenTtlSeconds: parsed.MCP_ACCESS_TOKEN_TTL_SECONDS,
     },
     storage: {
