@@ -35,10 +35,21 @@ Wrap any remote Streamable HTTP MCP server behind **OAuth 2.1**, **cryptographic
    ```
    Set `ALLOWED_OWNER_EMAILS` to your Google account email, generate a 32-byte random `PORTCULLIS_SIGNING_KEY`, and configure your Google OAuth credentials.
 
-3. **Register upstream MCP servers & policies:**
-   Add upstream remote HTTPS MCP servers and per-tool `allow / deny / require_approval` policies directly in the authenticated Web Console (persisted in Firestore) or seed them from a declarative policy manifest.
+3. **Install, build, and test locally:**
+   ```bash
+   npm install
+   npm run typecheck
+   npm run build
+   npm test
+   ```
 
-*(Build, test, local run, and Cloud Run deployment commands will be added once the TypeScript application package is committed.)*
+4. **Verify an exported audit ledger offline:**
+   ```bash
+   npm run verify-ledger -- path/to/audit-ledger.json
+   ```
+
+5. **Register upstream MCP servers & policies:**
+   Add upstream remote HTTPS MCP servers and per-tool `allow / deny / require_approval` policies directly in the authenticated Web Console (persisted in Firestore) or seed them from a declarative policy manifest.
 
 ## Connecting Google AI & MCP Clients
 
