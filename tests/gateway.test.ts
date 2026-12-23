@@ -463,4 +463,33 @@ describe("mcp-portcullis Phase 2b End-to-End Gateway & Console API", () => {
       })
       .expect(400);
   });
+
+  it("serves Approval Console UI, safe public config, and authenticated Attack Playground simulator", async () => {
+    const htmlRes = await request(app).get("/").expect(200);
+    expect(htmlRes.text).toContain("Portcullis");
+    expect(htmlRes.text).toContain("Live Approval Queue");
+
+    const cfgRes = await request(app).get("/api/public-config").expect(200);
+    expect(cfgRes.body.gatewayBaseUrl).toBe(TEST_BASE_URL);
+    expect(cfgRes.body.demoEnabled).toBe(true);
+    expect(JSON.stringify(cfgRes.body)).not.toContain(TEST_SIGNING_KEY);
+
+    // Simulator runs real tools/list and transfer_funds through the 6-stage gateway
+    const listSim = await request(app)
+      .post("/api/demo/simulate")
+      .set("Authorization", `Bearer ${HUMAN_FIREBASE_TOKEN}`)
+      .send({ action: "list" })
+      .expect(200);
+    expect(listSim.body.response.result.tools).toHaveLength(2);
+
+    const transferSim = await request(app)
+      .post("/api/demo/simulate")
+      .set("Authorization", `Bearer ${HUMAN_FIREBASE_TOKEN}`)
+      .send({ action: "transfer" })
+      .expect(200);
+    const simPayload = JSON.parse(
+      transferSim.body.response.result.content[0].text,
+    );
+    expect(simPayload.error.code).toBe("APPROVAL_REQUIRED");
+  });
 });

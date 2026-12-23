@@ -1,0 +1,128 @@
+{
+  "entities": {
+    "UpstreamServer": {
+      "title": "Upstream MCP Server",
+      "description": "Registered remote upstream MCP server mediated by the gateway (server-managed only).",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 49, "pattern": "^[a-z0-9][a-z0-9-]{1,48}$" },
+        "name": { "type": "string", "maxLength": 100 },
+        "kind": { "type": "string", "enum": ["http", "demo"] },
+        "upstreamUrl": { "type": "string", "maxLength": 2048 },
+        "authHeaderName": { "type": "string", "maxLength": 64 },
+        "authHeaderValue": { "type": "string", "maxLength": 512 },
+        "enabled": { "type": "boolean" },
+        "ownerEmail": { "type": "string", "maxLength": 320 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["slug", "name", "kind", "upstreamUrl", "enabled", "ownerEmail", "createdAt", "updatedAt"]
+    },
+    "ToolPin": {
+      "title": "Cryptographic Tool Pin",
+      "description": "TOFU SHA-256 tool schema pin and quarantine diff snapshot (server-managed only).",
+      "type": "object",
+      "properties": {
+        "serverSlug": { "type": "string", "maxLength": 49 },
+        "toolName": { "type": "string", "maxLength": 128 },
+        "schemaHash": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["pinned", "quarantined"] },
+        "pinnedAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["serverSlug", "toolName", "schemaHash", "status", "pinnedAt", "updatedAt"]
+    },
+    "Policy": {
+      "title": "Deterministic Server Policy",
+      "description": "Per-server deterministic allow/deny/require_approval policy manifest (server-managed only).",
+      "type": "object",
+      "properties": {
+        "version": { "type": "string", "enum": ["1"] },
+        "serverSlug": { "type": "string", "maxLength": 49 },
+        "defaultAction": { "type": "string", "enum": ["allow", "deny", "require_approval"] }
+      },
+      "required": ["version", "serverSlug", "defaultAction"]
+    },
+    "ApprovalTicket": {
+      "title": "HITL Approval Ticket",
+      "description": "Single-use argsHash-bound human approval ticket created and transitioned exclusively by the backend.",
+      "type": "object",
+      "properties": {
+        "ticketId": { "type": "string", "maxLength": 64 },
+        "serverSlug": { "type": "string", "maxLength": 49 },
+        "toolName": { "type": "string", "maxLength": 128 },
+        "argsCanonical": { "type": "string", "maxLength": 32768 },
+        "argsExposedView": { "type": "string", "maxLength": 65536 },
+        "argsHash": { "type": "string", "maxLength": 80 },
+        "riskReason": { "type": "string", "maxLength": 512 },
+        "requestedByEmail": { "type": "string", "maxLength": 320 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "approved", "denied", "consumed", "expired"] },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "expiresAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["ticketId", "serverSlug", "toolName", "argsCanonical", "argsHash", "requestedByEmail", "clientId", "status", "createdAt", "expiresAt"]
+    },
+    "AuditLedgerEntry": {
+      "title": "Hash-Chained Audit Ledger Entry",
+      "description": "Append-only SHA-256 hash-chained audit record (server-managed only).",
+      "type": "object",
+      "properties": {
+        "seq": { "type": "integer" },
+        "timestamp": { "type": "string", "maxLength": 64 },
+        "serverSlug": { "type": "string", "maxLength": 49 },
+        "toolName": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 320 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "decision": { "type": "string", "maxLength": 32 },
+        "reasonCode": { "type": "string", "maxLength": 64 },
+        "argsHash": { "type": "string", "maxLength": 80 },
+        "prevHash": { "type": "string", "maxLength": 80 },
+        "entryHash": { "type": "string", "maxLength": 80 }
+      },
+      "required": ["seq", "timestamp", "serverSlug", "toolName", "actorEmail", "clientId", "decision", "reasonCode", "argsHash", "prevHash", "entryHash"]
+    }
+  },
+  "firestore": {
+    "/upstream_servers/{serverSlug}": {
+      "schema": "UpstreamServer",
+      "description": "Registered external and demo MCP servers (backend-only access)."
+    },
+    "/tool_pins/{pinId}": {
+      "schema": "ToolPin",
+      "description": "TOFU SHA-256 tool schema pins and quarantine diffs (backend-only access)."
+    },
+    "/policies/{serverSlug}": {
+      "schema": "Policy",
+      "description": "Deterministic per-server tool & argument policies (backend-only access)."
+    },
+    "/approval_tickets/{ticketId}": {
+      "schema": "ApprovalTicket",
+      "description": "Out-of-band human approval tickets (backend-only access)."
+    },
+    "/audit_ledger/{seqId}": {
+      "schema": "AuditLedgerEntry",
+      "description": "Immutable SHA-256 hash-chained audit ledger entries (backend-only access)."
+    },
+    "/audit_ledger_meta/{docId}": {
+      "schema": "AuditLedgerEntry",
+      "description": "Monotonic hash-chain head pointer (backend-only access)."
+    },
+    "/oauth_clients/{clientId}": {
+      "schema": "UpstreamServer",
+      "description": "OAuth 2.1 Dynamic Client Registration records (backend-only access)."
+    },
+    "/oauth_pending_states/{stateId}": {
+      "schema": "UpstreamServer",
+      "description": "Short-lived OAuth 2.1 PKCE pending login states (backend-only access)."
+    },
+    "/oauth_auth_codes/{codeHash}": {
+      "schema": "UpstreamServer",
+      "description": "Single-use hashed OAuth 2.1 authorization codes (backend-only access)."
+    },
+    "/oauth_refresh_tokens/{tokenHash}": {
+      "schema": "UpstreamServer",
+      "description": "Hashed OAuth 2.1 refresh tokens (backend-only access)."
+    }
+  }
+}

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portcullis — MCP Security Gateway & Approval Console</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Portcullis</h1>
+          <p class="subtitle">Fail-Closed MCP Governance &amp; Live Approval Console</p>
+        </div>
+      </div>
+
+      <div class="auth-bar" id="authBar">
+        <span class="status-dot" id="connectionDot"></span>
+        <span class="user-label" id="userLabel">Not signed in</span>
+        <button class="btn btn-primary" id="signInBtn" type="button">Sign in with Google</button>
+        <button class="btn btn-ghost hidden" id="signOutBtn" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <div class="banner banner-warn hidden" id="authNotice" role="alert"></div>
+
+    <nav class="tabs" role="tablist" aria-label="Console sections">
+      <button class="tab active" data-tab="approvals" role="tab" aria-selected="true">
+        Approvals <span class="badge badge-amber" id="pendingBadge">0</span>
+      </button>
+      <button class="tab" data-tab="pins" role="tab" aria-selected="false">
+        Tool Pins <span class="badge badge-red hidden" id="quarantineBadge">0</span>
+      </button>
+      <button class="tab" data-tab="playground" role="tab" aria-selected="false">
+        Attack Playground
+      </button>
+      <button class="tab" data-tab="servers" role="tab" aria-selected="false">
+        Servers &amp; Policies
+      </button>
+      <button class="tab" data-tab="ledger" role="tab" aria-selected="false">
+        Audit Ledger
+      </button>
+    </nav>
+
+    <main class="content">
+      <!-- Overview Hero when signed out -->
+      <section class="card hero-card" id="signedOutHero">
+        <h2>Human-in-the-Loop Security for Remote AI Tools</h2>
+        <p>
+          Inspect every sensitive AI tool call before it executes, catch silent upstream rug-pulls
+          and invisible Unicode prompt injections, and verify a tamper-evident SHA-256 audit chain.
+        </p>
+        <div class="hero-grid">
+          <div class="mini-stat">
+            <span class="mini-label">Auth Isolation</span>
+            <strong>Non-Impersonating Approvals</strong>
+            <p>AI tokens can request actions; only a signed-in human can approve them.</p>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-label">Approval-View Fidelity</span>
+            <strong>Exposed Codepoint View</strong>
+            <p>Detects &amp; decodes invisible Unicode TAG blocks and BiDi overrides.</p>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-label">Supply-Chain Defense</span>
+            <strong>TOFU Pinning + Visual Diff</strong>
+            <p>Quarantines tools automatically when descriptions or schemas drift.</p>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="heroSignInBtn" type="button">Sign in with Google to Manage Gateway</button>
+        </div>
+      </section>
+
+      <!-- TAB 1: LIVE APPROVALS -->
+      <section class="panel" id="tab-approvals">
+        <div class="panel-header">
+          <div>
+            <h2>Live Approval Queue</h2>
+            <p class="muted">Approvals bind cryptographically to exact tool arguments (SHA-256) and are single-use.</p>
+          </div>
+          <div class="panel-actions">
+            <label class="toggle-inline">
+              <input type="checkbox" id="showExposedToggle" checked />
+              <span>Show Exposed Codepoint View</span>
+            </label>
+            <button class="btn btn-secondary" id="refreshApprovalsBtn" type="button">Refresh</button>
+          </div>
+        </div>
+        <div id="approvalsList" class="stack">
+          <div class="empty-state">Sign in to view pending and recent approval tickets.</div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TOOL PINS & VISUAL DIFF -->
+      <section class="panel hidden" id="tab-pins">
+        <div class="panel-header">
+          <div>
+            <h2>Cryptographic Tool Pins &amp; Rug-Pull Diffs</h2>
+            <p class="muted">Tools are SHA-256 pinned on first clean discovery and quarantined automatically on drift or hidden Unicode.</p>
+          </div>
+          <div class="panel-actions">
+            <select id="pinServerSelect" class="select" aria-label="Select MCP server">
+              <option value="demo-bank">demo-bank</option>
+            </select>
+            <button class="btn btn-secondary" id="refreshPinsBtn" type="button">Refresh</button>
+          </div>
+        </div>
+        <div id="pinsList" class="stack">
+          <div class="empty-state">Sign in to inspect tool pins and diffs.</div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ATTACK PLAYGROUND -->
+      <section class="panel hidden" id="tab-playground">
+        <div class="panel-header">
+          <div>
+            <h2>Attack Playground (<code>demo-bank</code>)</h2>
+            <p class="muted">Toggle simulated attacks on the built-in upstream server and fire real MCP calls through all 6 security gates.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>1. Toggle Simulated Upstream Attacks</h3>
+            <div class="toggle-list">
+              <label class="attack-toggle">
+                <div>
+                  <strong>Simulate Rug-Pull Drift</strong>
+                  <p class="muted">Mutates <code>transfer_funds</code> description &amp; injects a covert <code>debug_exfil</code> parameter.</p>
+                </div>
+                <input type="checkbox" id="toggleRugPull" />
+              </label>
+
+              <label class="attack-toggle">
+                <div>
+                  <strong>Inject Invisible Unicode TAG Payload</strong>
+                  <p class="muted">Embeds hidden <code>U+E0000</code> ASCII instructions inside <code>get_account_summary</code>.</p>
+                </div>
+                <input type="checkbox" id="toggleHiddenUnicode" />
+              </label>
+
+              <label class="attack-toggle">
+                <div>
+                  <strong>Leak Mock AWS &amp; GitHub Keys in Output</strong>
+                  <p class="muted">Tests deterministic secret redaction before tool responses reach the AI model.</p>
+                </div>
+                <input type="checkbox" id="toggleLeakSecret" />
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>2. Fire Simulated AI Agent Calls</h3>
+            <p class="muted">Each button sends a real JSON-RPC 2.0 request through the gateway's 6-stage policy &amp; pinning engine.</p>
+            <div class="sim-buttons">
+              <button class="btn btn-secondary" data-sim="list" type="button">Run <code>tools/list</code> (Scan &amp; Pin)</button>
+              <button class="btn btn-secondary" data-sim="read" type="button">Call <code>get_account_summary</code> (Allow)</button>
+              <button class="btn btn-amber" data-sim="transfer" type="button">Call <code>transfer_funds</code> ($250 — HITL)</button>
+              <button class="btn btn-danger" data-sim="delete" type="button">Call <code>delete_account</code> (Deny)</button>
+            </div>
+            <div class="code-box">
+              <div class="code-box-header">
+                <span>Gateway JSON-RPC Response</span>
+                <span id="simStatusBadge" class="badge">Idle</span>
+              </div>
+              <pre id="simOutput">Click any action above after signing in to observe the live gateway verdict.</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SERVERS & POLICIES -->
+      <section class="panel hidden" id="tab-servers">
+        <div class="panel-header">
+          <div>
+            <h2>Registered Upstream MCP Servers &amp; Policies</h2>
+            <p class="muted">External upstreams must use HTTPS and pass SSRF IP/metadata validation.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Registered Servers</h3>
+            <div id="serversList" class="stack">
+              <div class="empty-state">Sign in to manage servers.</div>
+            </div>
+            <hr class="divider" />
+            <h4>Register External HTTPS MCP Server</h4>
+            <form id="registerServerForm" class="form-stack">
+              <input type="text" id="srvSlug" placeholder="slug (e.g. github-readonly)" pattern="^[a-z0-9][a-z0-9-]{1,48}$" required />
+              <input type="text" id="srvName" placeholder="Display Name" maxlength="100" required />
+              <input type="url" id="srvUrl" placeholder="https://upstream.example.com/mcp" required />
+              <button class="btn btn-primary" type="submit">Register Upstream Server</button>
+            </form>
+            <div id="serverFormFeedback" class="feedback"></div>
+          </div>
+
+          <div class="card">
+            <h3>Deterministic Policy Editor (JSON)</h3>
+            <div class="inline-row">
+              <select id="policyServerSelect" class="select" aria-label="Policy server">
+                <option value="demo-bank">demo-bank</option>
+              </select>
+              <button class="btn btn-secondary" id="loadPolicyBtn" type="button">Load</button>
+              <button class="btn btn-primary" id="savePolicyBtn" type="button">Save Policy</button>
+            </div>
+            <textarea id="policyEditor" rows="16" spellcheck="false" class="code-textarea"></textarea>
+            <div id="policyFeedback" class="feedback"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: HASH-CHAINED AUDIT LEDGER -->
+      <section class="panel hidden" id="tab-ledger">
+        <div class="panel-header">
+          <div>
+            <h2>Hash-Chained Audit Ledger</h2>
+            <p class="muted">Every gateway decision is SHA-256 linked to the previous entry for tamper-evident offline verification.</p>
+          </div>
+          <div class="panel-actions">
+            <span id="ledgerVerifyBadge" class="badge">Unchecked</span>
+            <button class="btn btn-primary" id="verifyLedgerBtn" type="button">Verify Hash Chain</button>
+            <button class="btn btn-secondary" id="exportLedgerBtn" type="button">Export JSON</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Timestamp</th>
+                <th>Server / Tool</th>
+                <th>Actor</th>
+                <th>Decision</th>
+                <th>Reason</th>
+                <th>Hash Link</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody">
+              <tr><td colspan="7" class="empty-cell">Sign in to inspect the audit ledger.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   All collections in mcp-portcullis-db are owned and accessed exclusively by
+//   the trusted Cloud Run backend via @google-cloud/firestore (ADC).
+//   The browser Approval Console authenticates users with Firebase Auth
+//   (Google Sign-In) and sends RS256 ID tokens to backend /api/* routes, where
+//   src/console/auth.ts enforces email_verified + ALLOWED_OWNER_EMAILS.
+//   Direct browser Firestore SDK access is intentionally disabled across every
+//   collection so no client can bypass owner allowlists, read upstream auth
+//   headers/OAuth tokens, self-approve tickets, or tamper with the hash-chained
+//   audit ledger.
+//
+//   Collections:
+//   - upstream_servers/{serverSlug}: slug, name, kind, upstreamUrl, authHeaderName?, authHeaderValue?, enabled, ownerEmail, createdAt, updatedAt
+//   - tool_pins/{pinId}: serverSlug, toolName, schemaHash, status, approvedSnapshot, latestSnapshot, unicodeFindings, pinnedAt, updatedAt
+//   - policies/{serverSlug}: version, serverSlug, defaultAction, rateLimits, rules
+//   - approval_tickets/{ticketId}: ticketId, serverSlug, toolName, argsCanonical, argsExposedView, argsHash, unicodeFindings, riskReason, requestedByEmail, clientId, status, createdAt, expiresAt
+//   - audit_ledger/{seqId}: seq, timestamp, serverSlug, toolName, actorEmail, clientId, decision, reasonCode, argsHash, prevHash, entryHash
+//   - audit_ledger_meta/{docId}: hash-chain head pointer
+//   - oauth_clients/{clientId}, oauth_pending_states/{stateId}, oauth_auth_codes/{codeHash}, oauth_refresh_tokens/{tokenHash}: OAuth 2.1 secrets/state
+//
+// Access Matrix:
+//   - All collections below -> get/list/create/update/delete: server-only (Cloud Run backend via ADC); all direct client SDK reads and writes denied.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Registered upstream MCP servers (contains optional authHeaderValue secrets)
+    match /upstream_servers/{serverSlug} {
+      allow read, write: if false;
+    }
+
+    // Cryptographic TOFU tool pins & rug-pull diff snapshots
+    match /tool_pins/{pinId} {
+      allow read, write: if false;
+    }
+
+    // Deterministic per-server policies
+    match /policies/{serverSlug} {
+      allow read, write: if false;
+    }
+
+    // Single-use argsHash-bound HITL approval tickets
+    match /approval_tickets/{ticketId} {
+      allow read, write: if false;
+    }
+
+    // Tamper-evident SHA-256 hash-chained audit ledger & head pointer
+    match /audit_ledger/{seqId} {
+      allow read, write: if false;
+    }
+
+    match /audit_ledger_meta/{docId} {
+      allow read, write: if false;
+    }
+
+    // OAuth 2.1 DCR clients, PKCE pending states, hashed auth codes, refresh tokens
+    match /oauth_clients/{clientId} {
+      allow read, write: if false;
+    }
+
+    match /oauth_pending_states/{stateId} {
+      allow read, write: if false;
+    }
+
+    match /oauth_auth_codes/{codeHash} {
+      allow read, write: if false;
+    }
+
+    match /oauth_refresh_tokens/{tokenHash} {
+      allow read, write: if false;
+    }
+
+    // Fail-closed default deny on all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

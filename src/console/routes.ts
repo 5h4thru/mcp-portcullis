@@ -36,8 +36,12 @@ export function createConsoleRouter(params: {
   store: PortcullisStore;
   logger: Logger;
   demoUpstream?: AttackPlaygroundUpstream;
+  simulateDemoCall?: (params: {
+    action: "list" | "read" | "transfer" | "delete";
+    actorEmail: string;
+  }) => Promise<unknown>;
 }): Router {
-  const { config, store, logger, demoUpstream } = params;
+  const { config, store, logger, demoUpstream, simulateDemoCall } = params;
   const router = Router();
 
   // Authenticated operator profile
@@ -322,6 +326,32 @@ export function createConsoleRouter(params: {
     const toggles = demoUpstream.setToggles(parsed.data);
     res.json({ toggles });
   });
+
+  const simulateSchema = z
+    .object({
+      action: z.enum(["list", "read", "transfer", "delete"]),
+    })
+    .strict();
+
+  router.post(
+    "/demo/simulate",
+    async (req: ConsoleAuthenticatedRequest, res: Response) => {
+      if (!config.gateway.enableDemoUpstream || !simulateDemoCall) {
+        res.status(404).json({ error: "demo_disabled" });
+        return;
+      }
+      const parsed = simulateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: "invalid_action" });
+        return;
+      }
+      const response = await simulateDemoCall({
+        action: parsed.data.action,
+        actorEmail: req.consoleUser!.email,
+      });
+      res.json({ response });
+    },
+  );
 
   return router;
 }
