@@ -7,6 +7,9 @@
   "engines": {
     "node": ">=22.0.0"
   },
+  "bin": {
+    "mcp-portcullis": "./dist/cli/mcp-portcullis.js"
+  },
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
@@ -14,6 +17,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "bench:attacks": "node dist/cli/bench-attacks.js",
     "verify-ledger": "node dist/cli/verify-ledger.js"
   },
   "dependencies": {

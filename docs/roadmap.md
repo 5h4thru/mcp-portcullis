@@ -17,7 +17,7 @@ This file tracks project milestones and links to internal design documents.
 - [x] **Phase 3 — Live Web & Mobile Approval Console + Security Rules:**
   - Interactive Console UI on Cloud Run with Firebase Auth (Google Sign-In) for live HITL approvals (Human-View vs. Exposed Codepoint View), rug-pull visual diffs, policy management, Attack Playground live simulator & toggles, and 1-click ledger verification/export.
   - Audited `firestore.rules` (scored 5/5) deployed to `mcp-portcullis-db`.
-- [ ] **Phase 4 — Cloud Run Deployment & End-to-End Verification:**
-  - Deploy live on Google Cloud Starter Tier (`Cloud Run + Firestore + Firebase Auth`), authorize Cloud Run OAuth domains, connect **Gemini App** and **Google Antigravity**, and run the full Attack Playground security checklist live.
-- [ ] **Phase 5 — Open-Source Release Hardening (`v0.1.0`):**
-  - GitHub Actions CI (`typecheck`, `build`, `test`), npm/CLI ledger verifier polish, and tagged `v0.1.0` release.
+- [x] **Phase 4 — Cloud Run Deployment & End-to-End Verification:**
+  - Deployed live on Google Cloud Starter Tier (`Cloud Run + Firestore + Firebase Auth`), authorized Cloud Run OAuth domains, added the 51-second live Attack Playground demo GIF to the README, and verified audit ledger export/verification end-to-end.
+- [x] **Phase 5 — Open-Source Release Hardening (`v0.1.0`):**
+  - GitHub Actions CI (`typecheck`, `build`, `test`), unified `mcp-portcullis` CLI `"bin"` entry (`verify-ledger`, `bench`), reproducible 15-vector `npm run bench:attacks` benchmark, `CONTRIBUTING.md`, and tagged `v0.1.0` release.

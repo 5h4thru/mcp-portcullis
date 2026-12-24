@@ -47,12 +47,21 @@ Wrap any remote Streamable HTTP MCP server behind **OAuth 2.1**, **cryptographic
    npm test
    ```
 
-4. **Verify an exported audit ledger offline:**
+4. **Run the 15-vector attack benchmark:**
    ```bash
-   npm run verify-ledger -- path/to/audit-ledger.json
+   npm run bench:attacks
    ```
 
-5. **Register upstream MCP servers & policies:**
+5. **Verify an exported audit ledger offline:**
+   ```bash
+   # From inside the cloned repo
+   npm run verify-ledger -- path/to/audit-ledger.json
+
+   # Or via the CLI binary from any directory once built/linked
+   npx mcp-portcullis verify-ledger path/to/audit-ledger.json
+   ```
+
+6. **Register upstream MCP servers & policies:**
    Add upstream remote HTTPS MCP servers and per-tool `allow / deny / require_approval` policies directly in the authenticated Web Console (persisted in Firestore) or seed them from a declarative policy manifest.
 
 ## Connecting Google AI & MCP Clients
