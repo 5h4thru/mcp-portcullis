@@ -4,6 +4,10 @@ A fail-closed, serverless **security gateway and live human-in-the-loop (HITL) a
 
 Wrap any remote Streamable HTTP MCP server behind **OAuth 2.1**, **cryptographic tool-schema pinning**, **invisible-Unicode concealment detection**, **deterministic argument policies**, **out-of-band web/mobile approvals**, and an **offline-verifiable SHA-256 hash-chained audit ledger**. Works with the **Gemini app** (`gemini.google.com` & Mobile), **Google Antigravity**, Claude, Cursor, and any compliant Streamable HTTP MCP client.
 
+![mcp-portcullis Attack Playground Walkthrough](docs/assets/demo.gif)
+
+*51-second walkthrough: TOFU tool pinning, deterministic AWS/GitHub secret redaction, `argsHash`-locked out-of-band human approval, live rug-pull diff + decoded invisible-Unicode TAG-block quarantine, and SHA-256 hash-chain audit verification.*
+
 ## Features
 
 - **Remote OAuth 2.1 Edge:** Protects any upstream MCP server behind HTTPS **Streamable HTTP** (`/mcp`) with RFC 9728 Protected Resource Metadata, PKCE (`S256`), Dynamic Client Registration, and a strict owner email allowlist.
